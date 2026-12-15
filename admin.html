@@ -94,6 +94,7 @@ ${msg?`<p style="color:var(--err);font-weight:700">${esc(msg)}</p>`:''}
 <form id="lf" class="form" style="margin-top:8px">
 <div class="fld"><label class="l" for="nm">你的姓名 <span class="req">*</span></label><div class="h">每次修改都會記下是誰改的</div><input type="text" id="nm" autocomplete="name" placeholder="例如 王小明" required value="${esc(NAME)}"></div>
 <div class="fld"><label class="l" for="tk">登入金鑰 <span class="req">*</span></label><div class="h">一串 github_pat_ 開頭的文字，向學程負責人索取，或照下方步驟自己建立</div><input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" required></div>
+<p style="margin:0;padding:10px 14px;border-radius:10px;background:#fff4c7;color:#5a4300;font-size:14px"><b>請妥善保管並記下金鑰。</b>換電腦或換瀏覽器時要再貼一次，GitHub 只會顯示一次，遺失就得重新建立。</p>
 <div><button class="pri" type="submit">登入</button></div></form>
 <details style="margin-top:22px"><summary style="font-weight:700;cursor:pointer">還沒有登入金鑰？點這裡看怎麼做</summary>
 <p class="mut small" style="margin:10px 0 4px">登入金鑰就像一把只能改這個網站的備用鑰匙。只要做一次，大約 3 分鐘。</p>
@@ -104,7 +105,7 @@ ${msg?`<p style="color:var(--err);font-weight:700">${esc(msg)}</p>`:''}
 <li>往下找到 <b>Contents</b>，改成 <b>Read and write</b>。</li>
 <li>按最下面綠色的 <b>Generate token</b>，把出現的那串文字複製，貼到上面的「登入金鑰」。</li>
 </ol>
-<p class="mut small">金鑰只會存在這台電腦，請把它當密碼保管，不要傳到群組。</p></details></div>`;
+<p class="mut small">建立後請立刻把金鑰存到安全的地方（例如瀏覽器的密碼管理員），當密碼保管，不要傳到群組。</p></details></div>`;
 $('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#nm').value.trim();if(!nm){toast('請填寫姓名',true);return $('#nm').focus()}NAME=nm;TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這把金鑰不能修改網站，請確認第 4 步有改成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN);localStorage.setItem('xmads-admin-name',NAME)}catch(e){}await boot()}catch(er){TOKEN='';loginView(er.status===401?'金鑰不正確，請確認有完整複製。':er.status===404?'這把金鑰沒有選到 nycu.edu.tw，請檢查第 3 步。':er.message)}finally{busy(false)}}}
 $('#logout').onclick=()=>{if(!confirm('確定要登出？下次要重新貼上登入金鑰。'))return;try{localStorage.removeItem('xmads-admin-token')}catch(e){}TOKEN='';loginView()};
 
