@@ -87,7 +87,7 @@ async function loadJSON(n){const f=await getFile(`data/${n}.json`);if(!f)throw n
 async function saveJSON(n,mut,msg){const f=await getFile(`data/${n}.json`);const fresh=JSON.parse(b64d(f.content));mut(fresh);const r=await gh(`/contents/data/${n}.json`,{method:'PUT',body:JSON.stringify({message:'後台：'+msg+'（'+NAME+'）',content:b64e(JSON.stringify(fresh,null,1)+'\n'),branch:BR,sha:f.sha})});D[n]=fresh;SHA[n]=r.content.sha}
 async function resizeImg(file,max,square){const bm=await createImageBitmap(file);let sx=0,sy=0,sw=bm.width,sh=bm.height;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
 const stamp=()=>new Date().toISOString().replace(/\D/g,'').slice(2,14);
-async function run(fn,okMsg){busy(true);try{await fn();toast(okMsg||'已發布。網站約 1～2 分鐘後更新，重新整理就能看到。');return true}catch(e){console.error(e);toast('儲存失敗：'+(e.status===401?'登入金鑰已過期，請向學程負責人索取新的金鑰。':e.status===403||e.status===404?'這把登入金鑰不能修改網站。':e.status===409?'剛好有人同時修改，請重新整理後再試一次。':e.message),true);return false}finally{busy(false)}}
+async function run(fn,okMsg){busy(true);try{await fn();toast(okMsg||'已發布。網站約 1～2 分鐘後更新，重新整理就能看到。');return true}catch(e){console.error(e);toast('儲存失敗：'+(e.status===401?'登入金鑰已過期，請向學程負責人索取新的金鑰。':e.status===403||e.status===404?'這把登入金鑰只能讀、不能寫。請學程負責人到 GitHub 把這把金鑰的 Contents 改成 Read and write（GitHub 回覆：'+e.message+'）':e.status===409?'剛好有人同時修改，請重新整理後再試一次。':e.message),true);return false}finally{busy(false)}}
 
 /* ---------- login ---------- */
 function loginView(msg){const SAVED=!!TOKEN;$('#logout').hidden=true;$('#who').hidden=true;main.innerHTML=`<div class="card" style="max-width:640px"><h1>登入網站後台</h1>
@@ -101,7 +101,7 @@ ${SAVED?"":`<details style="margin-top:22px"><summary style="font-weight:700;cur
 <p class="mut small" style="margin:10px 0 4px">由學程負責人操作，大約 3 分鐘。建立好後把新金鑰交給助理，貼到上面的「登入金鑰」即可。</p>
 <ol class="steps">
 <li>用學程的 <b>nycu-xmads</b> 帳號登入 GitHub，再點 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">這個連結</a>。</li>
-<li><b>Token name</b> 填「X·MADS 網站後台」。<b>Expiration</b> 選最長的期限，到期後再建一把即可。</li>
+<li><b>Resource owner</b> 一定要選 <b>nycu-xmads</b>。<b>Token name</b> 填「X·MADS 網站後台」。<b>Expiration</b> 選最長的期限，到期後再建一把即可。</li>
 <li><b>Repository access</b> 選 <b>Only select repositories</b>，再選 <b>nycu.edu.tw</b>。</li>
 <li>往下找到 <b>Contents</b>，改成 <b>Read and write</b>。</li>
 <li>按最下面綠色的 <b>Generate token</b>，把出現的那串文字複製下來，交給助理。</li>
