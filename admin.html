@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>X·MADS 網站後台</title>
+<style>
+:root{--ink:#1c140a;--mut:#6b5a45;--line:#e6e0d8;--warm:#fee8cf;--acc:#3d2a14;--ok:#4f6100;--err:#b02c0e;--design:#fdc723;--art:#de3813;--story:#674309}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f7f5f2}
+a{color:var(--acc)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hw{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;color:var(--ink)}.brand img{width:36px;height:36px;border-radius:8px}
+.brand small{font-weight:500;color:var(--mut);font-size:13px}
+.sp{flex:1}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+.card{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:0 0 12px}
+.mut{color:var(--mut)}.small{font-size:14px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:99px;padding:8px 18px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--acc);color:#fff}button.danger{border-color:var(--err);color:var(--err)}button.ghost{border-color:transparent;background:none;padding:6px 10px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fdc723;outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.tabs button{border-color:transparent;background:#fff;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input[type=text],input[type=date],input[type=number],input[type=url],input[type=password],select,textarea{font:inherit;width:100%;padding:9px 12px;border:1px solid #d9d2c8;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.bar input,.bar select{width:auto;min-width:200px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.act{white-space:nowrap;text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin:0 4px 2px 0}
+.p-design{background:#fff2c4;color:#6b5200}.p-art{background:#fbd7cc;color:#7a1e08}.p-story{background:#ead7bd;color:#4a2f06}.p-cur{background:#eef5cf;color:var(--ok)}.p-sample{background:#fff4c7;color:#7a5a00}
+.form{display:grid;gap:16px}
+.fld label.l{display:block;font-weight:700;margin-bottom:4px}
+.fld .h{font-size:13px;color:var(--mut);margin:-2px 0 6px}
+.req{color:var(--err)}
+.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;gap:6px;align-items:center;font-weight:500}
+.pairs .pr{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin-bottom:6px}
+.imgs{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.im{width:140px;display:grid;gap:6px}.im img{width:140px;height:105px;object-fit:cover;border-radius:10px;background:#eee}
+.im.sq img{height:140px}
+.dlg{position:fixed;inset:0;background:rgba(20,15,8,.5);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:32px 16px;z-index:50}
+.dlg[hidden]{display:none}
+.dlg .card{width:min(760px,100%)}
+.dlg .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;position:sticky;bottom:-20px;background:#fff;padding:12px 0}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--acc);color:#fff;padding:12px 20px;border-radius:12px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.toast.err{background:var(--err)}
+.toast[hidden]{display:none}
+.steps{padding-left:1.3em}.steps li{margin-bottom:8px}
+code{background:#f2ede6;border-radius:6px;padding:1px 6px}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:grid;place-items:center;z-index:98;font-weight:700}
+.busy[hidden]{display:none}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+@media(max-width:700px){.pairs .pr{grid-template-columns:1fr}th.hm,td.hm{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hw"><a class="brand" href="./" target="_blank" rel="noopener"><img src="logo.png" alt=""><span>X·MADS 網站後台<br><small>nycu-xmads / nycu.edu.tw</small></span></a><span class="sp"></span><a class="btn" href="./" target="_blank" rel="noopener">查看網站 ↗</a><button id="logout" hidden>登出</button></div></header>
+<main id="main"><p class="mut">載入中…</p></main>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h2 id="dlgT"></h2><div id="dlgB"></div></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="busy" id="busy" hidden>儲存中，請稍候…</div>
+<script>
+(function(){
+const OWNER='nycu-xmads',REPO='nycu.edu.tw',BR='main',API=`https://api.github.com/repos/${OWNER}/${REPO}`;
+const PN={design:'跨領域設計與創新科技',art:'藝術與音樂',story:'說故事與多媒體'},PK=Object.keys(PN);
+const $=s=>document.querySelector(s),main=$('#main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOKEN='';try{TOKEN=localStorage.getItem('xmads-admin-token')||''}catch(e){}
+const D={},SHA={};let TAB='news',FILT={};
+const toast=(m,err)=>{const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,err?8000:4500)};
+const busy=o=>$('#busy').hidden=!o;
+const b64e=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){const r=await fetch(API+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{})}));if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}return r.status===204?null:r.json()}
+async function getFile(p){try{return await gh(`/contents/${p}?ref=${BR}&t=${Date.now()}`)}catch(e){if(e.status===404)return null;throw e}}
+async function putFile(p,b64,msg){const cur=await getFile(p);return gh(`/contents/${p}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64,branch:BR,sha:cur?cur.sha:undefined})})}
+async function loadJSON(n){const f=await getFile(`data/${n}.json`);if(!f)throw new Error(`找不到 data/${n}.json`);SHA[n]=f.sha;D[n]=JSON.parse(b64d(f.content));return D[n]}
+// apply a change to the latest copy on GitHub, then publish it
+async function saveJSON(n,mut,msg){const f=await getFile(`data/${n}.json`);const fresh=JSON.parse(b64d(f.content));mut(fresh);const r=await gh(`/contents/data/${n}.json`,{method:'PUT',body:JSON.stringify({message:'後台：'+msg,content:b64e(JSON.stringify(fresh,null,1)+'\n'),branch:BR,sha:f.sha})});D[n]=fresh;SHA[n]=r.content.sha}
+async function resizeImg(file,max,square){const bm=await createImageBitmap(file);let sx=0,sy=0,sw=bm.width,sh=bm.height;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
+const stamp=()=>new Date().toISOString().replace(/\D/g,'').slice(2,14);
+async function run(fn,okMsg){busy(true);try{await fn();toast(okMsg||'已發布。網站約 1～2 分鐘後更新，重新整理就能看到。');return true}catch(e){console.error(e);toast('儲存失敗：'+(e.status===401?'權杖無效或已過期，請登出後重新設定。':e.status===403||e.status===404?'權杖沒有這個 repo 的寫入權限。':e.status===409?'剛好有人同時修改，請重新整理後再試一次。':e.message),true);return false}finally{busy(false)}}
+
+/* ---------- login ---------- */
+function loginView(msg){$('#logout').hidden=true;main.innerHTML=`<div class="card" style="max-width:720px"><h1>登入網站後台</h1><p class="mut">這個後台會直接修改 GitHub 上的網站檔案，所以第一次使用要先建立一組 GitHub「存取權杖」，貼到下面。權杖只會存在這台電腦的瀏覽器裡。</p>
+${msg?`<p style="color:var(--err);font-weight:700">${esc(msg)}</p>`:''}
+<details open><summary style="font-weight:700;cursor:pointer">怎麼建立權杖（只要做一次）</summary><ol class="steps">
+<li>用 <b>nycu-xmads</b> 帳號登入 GitHub，打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 Fine-grained token</a>。</li>
+<li>Token name 填 <code>xmads 後台</code>；Expiration 選一年（到期後重做一次即可）。</li>
+<li>Repository access 選 <b>Only select repositories</b>，選 <code>nycu-xmads/nycu.edu.tw</code>。</li>
+<li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>，其他不用動。</li>
+<li>按 <b>Generate token</b>，複製出現的那串 <code>github_pat_…</code>，貼到下面。</li></ol></details>
+<form id="lf" class="form" style="margin-top:12px"><div class="fld"><label class="l" for="tk">存取權杖</label><input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" required></div><div><button class="pri" type="submit">登入</button></div></form></div>`;
+$('#lf').onsubmit=async e=>{e.preventDefault();TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這個權杖沒有寫入權限，請確認 Contents 設成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN)}catch(e){}await boot()}catch(er){TOKEN='';loginView(er.status===401?'權杖無效，請確認有完整複製。':er.status===404?'權杖看不到 nycu-xmads/nycu.edu.tw，請確認 Repository access 有選到它。':er.message)}finally{busy(false)}}}
+$('#logout').onclick=()=>{if(!confirm('確定要登出？下次要重新貼上權杖。'))return;try{localStorage.removeItem('xmads-admin-token')}catch(e){}TOKEN='';loginView()};
+
+async function boot(){main.innerHTML='<p class="mut">讀取網站資料中…</p>';try{await Promise.all(['news','exhibitions','works','courses','faculty'].map(loadJSON))}catch(e){if(e.status===401||e.status===404){TOKEN='';return loginView('權杖無效或沒有權限，請重新設定。')}main.innerHTML=`<p style="color:var(--err)">讀取失敗：${esc(e.message)}</p>`;return}$('#logout').hidden=false;render()}
+
+/* ---------- form engine ---------- */
+// field: {k,l,t,h,req,opts,ro,max,square,dir}
+function fieldHTML(f,v){const id='f_'+f.k,lab=`<label class="l" for="${id}">${f.l}${f.req?' <span class="req">*</span>':''}</label>${f.h?`<div class="h">${f.h}</div>`:''}`;
+ switch(f.t){
+ case 'textarea':return `<div class="fld">${lab}<textarea id="${id}" name="${f.k}">${esc(v)}</textarea></div>`;
+ case 'lines':return `<div class="fld">${lab}<textarea id="${id}" name="${f.k}">${esc((v||[]).join('\n'))}</textarea></div>`;
+ case 'select':return `<div class="fld">${lab}<select id="${id}" name="${f.k}"${f.req?' required':''}>${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+ case 'checks':return `<fieldset class="fld" style="border:0;padding:0;margin:0"><legend class="l" style="font-weight:700;margin-bottom:4px">${f.l}${f.req?' <span class="req">*</span>':''}</legend>${f.h?`<div class="h">${f.h}</div>`:''}<div class="checks">${f.opts.map(o=>`<label><input type="checkbox" name="${f.k}" value="${o[0]}"${(v||[]).includes(o[0])?' checked':''}>${o[1]}</label>`).join('')}</div></fieldset>`;
+ case 'bool':return `<div class="fld"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="${id}" name="${f.k}"${v?' checked':''}>${f.l}</label>${f.h?`<div class="h" style="margin:2px 0 0 26px">${f.h}</div>`:''}</div>`;
+ case 'pairs':return `<div class="fld pairs" data-k="${f.k}">${lab.replace(`for="${id}"`,'')}<div class="prs">${(v||[]).map(p=>pairRow(p)).join('')}</div><button type="button" class="ghost" data-addpair>＋ 新增一列</button></div>`;
+ case 'images':{const a=v||[];return `<div class="fld imgf" data-k="${f.k}" data-max="${f.max||1}">${lab.replace(`for="${id}"`,'')}<div class="imgs">${a.map(src=>imgBox(src,f.square)).join('')}</div><label class="btn" style="margin-top:8px"${a.length>=(f.max||1)?' hidden':''}><input type="file" accept="image/*" data-upimg hidden${(f.max||1)>1?' multiple':''}>＋ 選擇圖片</label></div>`}
+ default:return `<div class="fld">${lab}<input type="${f.t||'text'}" id="${id}" name="${f.k}" value="${esc(v)}"${f.req?' required':''}${f.ro?' readonly':''}${f.pat?` pattern="${f.pat}"`:''}${f.list?` list="${f.list}"`:''}></div>`}}
+const pairRow=p=>`<div class="pr"><input type="text" placeholder="項目（例如 日期）" value="${esc(p?p[0]:'')}" aria-label="項目"><input type="text" placeholder="內容" value="${esc(p?p[1]:'')}" aria-label="內容"><button type="button" class="ghost" data-delpair aria-label="刪除這一列">✕</button></div>`;
+const imgBox=(src,sq,newData)=>`<div class="im${sq?' sq':''}"${newData?' data-new="1"':''}><img src="${esc(newData||src)}" alt="" data-src="${esc(src||'')}"><button type="button" class="ghost danger" data-delimg>移除</button></div>`;
+function openForm(title,fields,val,onSave,extra){const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').innerHTML=`<form class="form" id="ef" novalidate>${fields.map(f=>fieldHTML(f,val[f.k])).join('')}${extra||''}<div class="foot"><button type="button" data-cancel>取消</button><button class="pri" type="submit">儲存並發布</button></div></form>`;d.hidden=false;document.body.style.overflow='hidden';const fm=$('#ef');setTimeout(()=>{const x=fm.querySelector('input:not([readonly]),textarea,select');x&&x.focus()},30);
+ fm.addEventListener('click',e=>{if(e.target.closest('[data-cancel]'))closeForm();if(e.target.closest('[data-addpair]'))e.target.closest('.pairs').querySelector('.prs').insertAdjacentHTML('beforeend',pairRow());if(e.target.closest('[data-delpair]'))e.target.closest('.pr').remove();if(e.target.closest('[data-delimg]')){const f=e.target.closest('.imgf');e.target.closest('.im').remove();f.querySelector('label.btn').hidden=false}});
+ fm.addEventListener('change',async e=>{const inp=e.target.closest('[data-upimg]');if(!inp)return;const f=inp.closest('.imgf'),fd=fields.find(x=>x.k===f.dataset.k),max=+f.dataset.max;for(const file of [...inp.files]){if(f.querySelectorAll('.im').length>=max)break;try{const data=await resizeImg(file,fd.square?480:1400,fd.square);f.querySelector('.imgs').insertAdjacentHTML('beforeend',imgBox('',fd.square,data))}catch(er){toast('這張圖片讀不到，請換 JPG 或 PNG 檔。',true)}}inp.value='';f.querySelector('label.btn').hidden=f.querySelectorAll('.im').length>=max});
+ fm.onsubmit=async e=>{e.preventDefault();const v={};for(const f of fields){if(f.t==='checks')v[f.k]=[...fm.querySelectorAll(`input[name="${f.k}"]:checked`)].map(x=>x.value);else if(f.t==='bool')v[f.k]=fm.querySelector(`[name="${f.k}"]`).checked;else if(f.t==='lines')v[f.k]=fm.querySelector(`[name="${f.k}"]`).value.split('\n').map(s=>s.trim()).filter(Boolean);else if(f.t==='pairs')v[f.k]=[...fm.querySelectorAll(`.pairs[data-k="${f.k}"] .pr`)].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim())).filter(p=>p[0]||p[1]);else if(f.t==='images')v[f.k]=[...fm.querySelectorAll(`.imgf[data-k="${f.k}"] .im`)].map(b=>b.dataset.new?{data:b.querySelector('img').src}:b.querySelector('img').dataset.src);else if(f.t==='number')v[f.k]=+fm.querySelector(`[name="${f.k}"]`).value||0;else v[f.k]=fm.querySelector(`[name="${f.k}"]`).value.trim();
+  if(f.req&&(Array.isArray(v[f.k])?!v[f.k].length:!v[f.k])){toast(`請填寫「${f.l}」`,true);const x=fm.querySelector(`[name="${f.k}"]`);x&&x.focus();return}
+  if(f.pat&&v[f.k]&&!new RegExp('^'+f.pat+'$').test(v[f.k])){toast(`「${f.l}」格式不對：${f.h||''}`,true);return}}
+  const ok=await run(()=>onSave(v,fm));if(ok){closeForm();render()}}}
+function closeForm(){$('#dlg').hidden=true;document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden&&confirm('關閉表單？尚未儲存的內容會不見。'))closeForm()});
+// upload new images in a list; returns array of paths
+async function upImgs(list,base){const out=[];let n=0;for(const it of list){if(typeof it==='string'){out.push(it);continue}const p=`${base}-${stamp()}-${n++}.jpg`;await putFile(p,it.data.split(',')[1],'後台：上傳圖片 '+p);out.push(p)}return out}
+
+/* ---------- views ---------- */
+const TABS=[['news','最新消息'],['ex','展覽'],['works','作品'],['courses','本學期開課'],['fac','師資']];
+const pills=a=>(a||[]).map(p=>`<span class="pill p-${p}">${{design:'設計',art:'藝術',story:'說故事'}[p]||p}</span>`).join('');
+function render(){main.innerHTML=`<div class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" aria-selected="${TAB===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="card" id="pane"></div>`;({news:vNews,ex:vEx,works:vWorks,courses:vCourses,fac:vFac})[TAB]()}
+main.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){TAB=t.dataset.tab;render()}});
+
+/* news */
+const NEWSF=()=>[{k:'title',l:'標題',req:1},{k:'kind',l:'類型',t:'select',opts:['活動','講座','工作坊','公告','招生','展覽'].map(x=>[x,x])},{k:'start',l:'活動日期',t:'date',req:1,h:'活動舉行的那天；公告就填發布日'},{k:'end',l:'結束日期',t:'date',h:'多天的活動才填，例如投稿截止日。網站會依這天判斷「報名進行中／已結束」'},{k:'programs',l:'相關學程',t:'checks',opts:PK.map(p=>[p,PN[p]])},{k:'body',l:'內容摘要',t:'textarea',h:'2～3 句話，詳細內容放在 Instagram 貼文'},{k:'info',l:'活動資訊',t:'pairs',h:'例如「日期｜12/4（五）10:10－12:00」、「地點｜人社一館 HC109」'},{k:'ig',l:'Instagram 貼文網址',h:'貼上貼文網址，網站會顯示「在 Instagram 看原文與報名」按鈕'}];
+function vNews(){const L=[...D.news].map((n,i)=>({n,i})).sort((a,b)=>(b.n.start||'').localeCompare(a.n.start||''));$('#pane').innerHTML=`<div class="bar"><h2 style="margin:0">最新消息</h2><span class="sp"></span><button class="pri" data-new>＋ 新增消息</button></div>${L.length?`<table><thead><tr><th>活動日期</th><th>標題</th><th class="hm">類型</th><th></th></tr></thead><tbody>${L.map(({n,i})=>`<tr><td>${esc(n.start)}${n.end&&n.end!==n.start?`<br><span class="small mut">至 ${esc(n.end)}</span>`:''}</td><td>${esc(n.title)}<br>${pills(n.programs)}</td><td class="hm">${esc(n.kind)}</td><td class="act"><button class="ghost" data-ed="${i}">編輯</button><button class="ghost danger" data-del="${i}">刪除</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">還沒有消息</div>'}`;
+ const key=n=>n.start+'|'+n.title;
+ $('#pane').onclick=async e=>{const b=e.target;if(b.closest('[data-new]'))openForm('新增消息',NEWSF(),{kind:'活動',programs:[]},async v=>saveJSON('news',a=>a.push(clean(v)),'新增消息 '+v.title));
+  if(b.dataset.ed){const n=D.news[+b.dataset.ed],k=key(n);openForm('編輯消息',NEWSF(),n,async v=>saveJSON('news',a=>{const i=a.findIndex(x=>key(x)===k);if(i<0)throw new Error('找不到這則消息，可能已被刪除，請重新整理。');a[i]=clean(v)},'編輯消息 '+v.title))}
+  if(b.dataset.del){const n=D.news[+b.dataset.del],k=key(n);if(confirm(`確定刪除「${n.title}」？`)&&await run(()=>saveJSON('news',a=>{const i=a.findIndex(x=>key(x)===k);if(i>=0)a.splice(i,1)},'刪除消息 '+n.title)))render()}}}
+const clean=v=>{const o={};for(const k in v){const x=v[k];if(x===''||(Array.isArray(x)&&!x.length&&k!=='programs'))continue;o[k]=x}return o};
+
+/* exhibitions */
+const EXF=isNew=>[{k:'id',l:'展覽代碼（年-月）',req:1,ro:!isNew,pat:'\\d{4}-\\d{2}',h:'例如 2027-03，代表 2027 年 3 月那一屆；建立後不能改'},{k:'name',l:'展名',req:1,h:'例如 創·藝百匯'},{k:'sub',l:'副標題',h:'例如 創作類跨域學程聯合成果展'},{k:'slogan',l:'標語',h:'例如 ALL YOU CAN CREATE，沒有就空白'},{k:'date',l:'展期',h:'例如 2027.03.10 – 03.16　09:00–17:00'},{k:'place',l:'地點'},{k:'ev',l:'相關活動',t:'pairs',h:'例如「開幕茶會｜03.12 12:00 起」'},{k:'stmt',l:'展覽主題介紹',t:'textarea'},{k:'poster',l:'主視覺海報',t:'images',max:1,h:'直式海報，上傳後會自動縮小'},{k:'cur',l:'設為「本次展覽」',t:'bool',h:'勾選後，首頁與線上展會以這一屆為主'}];
+function vEx(){const L=[...D.exhibitions.list].sort((a,b)=>b.id.localeCompare(a.id));$('#pane').innerHTML=`<div class="bar"><h2 style="margin:0">展覽</h2><span class="sp"></span><button class="pri" data-new>＋ 新增展覽</button></div><table><thead><tr><th style="width:70px">海報</th><th>展覽</th><th class="hm">作品數</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.poster?`<img src="${esc(x.poster)}" alt="" style="width:56px;border-radius:6px">`:''}</td><td><b>${esc(x.id.replace('-','.'))}《${esc(x.name)}》</b>${x.id===D.exhibitions.current?' <span class="pill p-cur">本次展覽</span>':''}<br><span class="small mut">${esc(x.date||'')}</span></td><td class="hm">${D.works.filter(w=>w.exhibition===x.id).length}</td><td class="act"><button class="ghost" data-ed="${x.id}">編輯</button><button class="ghost danger" data-del="${x.id}">刪除</button></td></tr>`).join('')}</tbody></table>`;
+ const save=(v,isNew)=>async()=>{const poster=(await upImgs(v.poster,`posters/${v.id}`))[0]||'';const cur=v.cur;delete v.cur;delete v.poster;const o=clean(v);o.id=v.id;if(poster)o.poster=poster;await saveJSON('exhibitions',d=>{const i=d.list.findIndex(x=>x.id===v.id);if(isNew&&i>=0)throw new Error('這個展覽代碼已經存在');if(i>=0)d.list[i]=o;else d.list.push(o);if(cur)d.current=v.id;else if(d.current===v.id&&!cur){}},(isNew?'新增展覽 ':'編輯展覽 ')+v.id)};
+ $('#pane').onclick=async e=>{const b=e.target;if(b.closest('[data-new]'))openForm('新增展覽',EXF(true),{poster:[]},v=>save(v,true)());
+  if(b.dataset.ed){const x=D.exhibitions.list.find(y=>y.id===b.dataset.ed);openForm('編輯展覽',EXF(false),Object.assign({},x,{poster:x.poster?[x.poster]:[],cur:D.exhibitions.current===x.id}),v=>save(v,false)())}
+  if(b.dataset.del){const id=b.dataset.del,n=D.works.filter(w=>w.exhibition===id).length;if(id===D.exhibitions.current)return toast('這是「本次展覽」，請先把別的展覽設為本次展覽再刪除。',true);if(confirm(`確定刪除 ${id} 這一屆展覽？${n?`\n這屆還有 ${n} 件作品，會變成沒有展覽的作品（不會被刪掉）。`:''}`)&&await run(()=>saveJSON('exhibitions',d=>{d.list=d.list.filter(x=>x.id!==id)},'刪除展覽 '+id)))render()}}}
+
+/* works */
+const WF=()=>{const ex=[...D.exhibitions.list].sort((a,b)=>b.id.localeCompare(a.id));return [{k:'exhibition',l:'展覽',t:'select',req:1,opts:ex.map(x=>[x.id,`${x.id.replace('-','.')}《${x.name}》`])},{k:'program',l:'學程',t:'select',req:1,opts:PK.map(p=>[p,PN[p]])},{k:'course',l:'課程名稱',req:1,list:'courseList',h:'同一門課要寫得一模一樣，作品才會分在同一個課程'},{k:'title',l:'作品名稱',req:1},{k:'author',l:'作者',req:1,h:'多人用「、」分開'},{k:'advisor',l:'指導老師'},{k:'media',l:'媒材／類型',h:'例如 互動裝置、影像、聲音／音樂'},{k:'desc',l:'作品說明',t:'textarea'},{k:'images',l:'作品照片（最多 3 張）',t:'images',max:3,h:'第一張會當作封面'},{k:'sample',l:'這是示意作品（網站會標註「AI 生成示意內容」）',t:'bool'}]};
+const courseDL=()=>`<datalist id="courseList">${[...new Set([...D.works.map(w=>w.course),...D.courses.list.map(c=>c.n)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+function vWorks(){const ex=[...D.exhibitions.list].sort((a,b)=>b.id.localeCompare(a.id)),fx=FILT.wx||D.exhibitions.current;const L=D.works.filter(w=>fx==='all'||w.exhibition===fx).sort((a,b)=>PK.indexOf(a.program)-PK.indexOf(b.program)||a.course.localeCompare(b.course,'zh-Hant'));
+ $('#pane').innerHTML=`<div class="bar"><h2 style="margin:0">作品</h2><select id="wx" aria-label="依展覽篩選"><option value="all">全部展覽</option>${ex.map(x=>`<option value="${x.id}"${fx===x.id?' selected':''}>${x.id.replace('-','.')}《${esc(x.name)}》</option>`).join('')}</select><span class="sp"></span><button class="pri" data-new>＋ 新增作品</button></div>${L.length?`<table><thead><tr><th style="width:70px">照片</th><th>作品</th><th class="hm">課程</th><th></th></tr></thead><tbody>${L.map(w=>`<tr><td>${w.images&&w.images[0]?`<img src="${esc(w.images[0])}" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:6px">`:'<span class="small mut">無</span>'}</td><td><b>${esc(w.title)}</b> ${w.sample?'<span class="pill p-sample">示意</span>':''}<br><span class="small mut">${esc(w.author)}</span></td><td class="hm">${pills([w.program])}${esc(w.course)}</td><td class="act"><button class="ghost" data-ed="${w.id}">編輯</button><button class="ghost danger" data-del="${w.id}">刪除</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">這一屆還沒有作品</div>'}`;
+ $('#wx').onchange=e=>{FILT.wx=e.target.value;vWorks()};
+ const save=(v,id)=>async()=>{const imgs=await upImgs(v.images,`works/w${id}`);const o=clean(Object.assign({},v,{images:imgs}));o.id=id;o.images=imgs;o.sample=!!v.sample;await saveJSON('works',a=>{const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]=o;else a.push(o)},(i=>i?'編輯作品 ':'新增作品 ')(D.works.some(x=>x.id===id))+v.title)};
+ $('#pane').onclick=async e=>{const b=e.target;if(b.closest('[data-new]')){const id=Math.max(0,...D.works.map(w=>w.id))+1;openForm('新增作品',WF(),{exhibition:fx==='all'?D.exhibitions.current:fx,program:'design',images:[]},v=>save(v,id)(),courseDL())}
+  if(b.dataset.ed){const w=D.works.find(x=>x.id===+b.dataset.ed);openForm('編輯作品',WF(),Object.assign({images:[]},w),v=>save(v,w.id)(),courseDL())}
+  if(b.dataset.del){const w=D.works.find(x=>x.id===+b.dataset.del);if(confirm(`確定刪除作品「${w.title}」？`)&&await run(()=>saveJSON('works',a=>{const i=a.findIndex(x=>x.id===w.id);if(i>=0)a.splice(i,1)},'刪除作品 '+w.title)))render()}}}
+
+/* courses */
+const CF=()=>[{k:'p',l:'學程',t:'select',req:1,opts:PK.map(p=>[p,PN[p]])},{k:'k',l:'課程類別',t:'select',opts:['A','A1','A2','B','C'].map(x=>[x,x+' 類'])},{k:'n',l:'課程名稱',req:1},{k:'cr',l:'學分',t:'number'},{k:'t',l:'授課老師'},{k:'g',l:'通識類別',h:'例如 領域課程-人文與美學；不是通識就空白'}];
+const SEMF=[{k:'semester',l:'學期代碼',req:1,h:'例如 115B，網站會顯示「115B 有開」'},{k:'label',l:'學期全名',req:1,h:'例如 115 學年度第 2 學期'},{k:'source',l:'資料來源',h:'例如 X·MADS Instagram「115B 開課一覽」（2027.02.10）'},{k:'clear',l:'清空目前的開課清單（換新學期時勾選）',t:'bool'}];
+function vCourses(){const fp=FILT.cp||'all',L=D.courses.list.map((c,i)=>({c,i})).filter(({c})=>fp==='all'||c.p===fp);
+ $('#pane').innerHTML=`<div class="bar"><h2 style="margin:0">本學期開課：${esc(D.courses.semester)}</h2><span class="small mut">${esc(D.courses.label)}</span><span class="sp"></span><button data-sem>學期設定</button><button class="pri" data-new>＋ 新增課程</button></div><div class="bar"><select id="cp" aria-label="依學程篩選"><option value="all">全部學程（${D.courses.list.length} 門）</option>${PK.map(p=>`<option value="${p}"${fp===p?' selected':''}>${PN[p]}（${D.courses.list.filter(c=>c.p===p).length} 門）</option>`).join('')}</select></div>${L.length?`<table><thead><tr><th>課程</th><th class="hm">類別</th><th class="hm">學分</th><th class="hm">老師</th><th></th></tr></thead><tbody>${L.map(({c,i})=>`<tr><td>${pills([c.p])}<b>${esc(c.n)}</b>${c.g?`<br><span class="small mut">${esc(c.g)}</span>`:''}</td><td class="hm">${esc(c.k)}</td><td class="hm">${esc(c.cr)}</td><td class="hm">${esc(c.t)}</td><td class="act"><button class="ghost" data-ed="${i}">編輯</button><button class="ghost danger" data-del="${i}">刪除</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">還沒有課程</div>'}`;
+ $('#cp').onchange=e=>{FILT.cp=e.target.value;vCourses()};
+ const key=c=>c.p+'|'+c.n+'|'+c.t;
+ $('#pane').onclick=async e=>{const b=e.target;
+  if(b.closest('[data-sem]'))openForm('學期設定',SEMF,Object.assign({clear:false},D.courses),async v=>saveJSON('courses',d=>{d.semester=v.semester;d.label=v.label;d.source=v.source;if(v.clear)d.list=[]},'更新學期 '+v.semester));
+  if(b.closest('[data-new]'))openForm('新增課程',CF(),{p:fp==='all'?'design':fp,k:'A',cr:3},async v=>saveJSON('courses',d=>d.list.push(clean(v)),'新增課程 '+v.n));
+  if(b.dataset.ed){const c=D.courses.list[+b.dataset.ed],k=key(c);openForm('編輯課程',CF(),c,async v=>saveJSON('courses',d=>{const i=d.list.findIndex(x=>key(x)===k);if(i<0)throw new Error('找不到這門課，請重新整理。');d.list[i]=clean(v)},'編輯課程 '+v.n))}
+  if(b.dataset.del){const c=D.courses.list[+b.dataset.del],k=key(c);if(confirm(`確定刪除「${c.n}」？`)&&await run(()=>saveJSON('courses',d=>{const i=d.list.findIndex(x=>key(x)===k);if(i>=0)d.list.splice(i,1)},'刪除課程 '+c.n)))render()}}}
+
+/* faculty */
+const FF=()=>[{k:'n',l:'姓名',req:1},{k:'p',l:'授課學程',t:'checks',req:1,opts:PK.map(p=>[p,PN[p]])},{k:'img',l:'照片',t:'images',max:1,square:1,h:'會自動裁成正方形'},{k:'ti',l:'職稱',t:'lines',h:'一行一個，第一行會顯示在卡片上，例如「建築研究所｜副教授」'},{k:'edu',l:'學歷',t:'lines',h:'一行一個'},{k:'ex',l:'專長',h:'用「、」分開'},{k:'c',l:'開設課程',t:'lines',h:'一行一門課'},{k:'w',l:'個人網站',t:'url'},{k:'past',l:'過往授課（勾選後放在「過往授課」名單）',t:'bool'}];
+function vFac(){const q=(FILT.fq||'').trim(),L=D.faculty.map((f,i)=>({f,i})).filter(({f})=>!q||(f.n+(f.ti||[]).join('')+(f.ex||'')).includes(q));
+ $('#pane').innerHTML=`<div class="bar"><h2 style="margin:0">師資</h2><input type="text" id="fq" placeholder="搜尋姓名、職稱、專長" value="${esc(q)}" aria-label="搜尋師資"><span class="sp"></span><button class="pri" data-new>＋ 新增老師</button></div><p class="small mut" style="margin-top:-6px">網站是公開的，請不要填寫老師的電話或 Email。</p>${L.length?`<table><thead><tr><th style="width:60px">照片</th><th>姓名</th><th class="hm">職稱</th><th></th></tr></thead><tbody>${L.map(({f,i})=>`<tr><td>${f.img?`<img src="${esc(f.img)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:50%">`:''}</td><td><b>${esc(f.n)}</b>${f.past?' <span class="small mut">（過往）</span>':''}<br>${pills(f.p)}</td><td class="hm small">${esc((f.ti||[])[0]||'')}</td><td class="act"><button class="ghost" data-ed="${i}">編輯</button><button class="ghost danger" data-del="${i}">刪除</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">找不到符合的老師</div>'}`;
+ const fq=$('#fq');fq.oninput=()=>{FILT.fq=fq.value;const pos=fq.selectionStart;vFac();const n=$('#fq');n.focus();n.setSelectionRange(pos,pos)};
+ const save=(v,oldName)=>async()=>{const img=(await upImgs(v.img,'fac/f'))[0]||'';const o=clean(Object.assign({},v,{img}));o.past=!!v.past;if(img)o.img=img;else delete o.img;await saveJSON('faculty',a=>{const i=oldName==null?-1:a.findIndex(x=>x.n===oldName);if(i>=0)a[i]=o;else a.push(o)},(oldName==null?'新增老師 ':'編輯老師 ')+v.n)};
+ $('#pane').onclick=async e=>{const b=e.target;if(b.closest('[data-new]'))openForm('新增老師',FF(),{p:[],img:[]},v=>save(v,null)());
+  if(b.dataset.ed){const f=D.faculty[+b.dataset.ed];openForm('編輯老師',FF(),Object.assign({},f,{img:f.img?[f.img]:[]}),v=>save(v,f.n)())}
+  if(b.dataset.del){const f=D.faculty[+b.dataset.del];if(confirm(`確定刪除「${f.n}」？\n如果只是不再授課，建議改成勾選「過往授課」。`)&&await run(()=>saveJSON('faculty',a=>{const i=a.findIndex(x=>x.n===f.n);if(i>=0)a.splice(i,1)},'刪除老師 '+f.n)))render()}}}
+
+if(TOKEN)boot();else loginView();
+})();
+</script>
+</body>
+</html>
