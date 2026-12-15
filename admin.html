@@ -7,7 +7,7 @@
 <title>X·MADS 網站後台</title>
 <style>
 :root{--ink:#1c140a;--mut:#6b5a45;--line:#e6e0d8;--warm:#fee8cf;--acc:#3d2a14;--ok:#4f6100;--err:#b02c0e;--design:#fdc723;--art:#de3813;--story:#674309}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#f7f5f2}
 a{color:var(--acc)}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
@@ -61,7 +61,7 @@ code{background:#f2ede6;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
-<header><div class="hw"><a class="brand" href="./" target="_blank" rel="noopener"><img src="logo.png" alt=""><span>X·MADS 網站後台<br><small>nycu-xmads / nycu.edu.tw</small></span></a><span class="sp"></span><a class="btn" href="./" target="_blank" rel="noopener">查看網站 ↗</a><button id="logout" hidden>登出</button></div></header>
+<header><div class="hw"><a class="brand" href="./" target="_blank" rel="noopener"><img src="logo.png" alt=""><span>X·MADS 網站後台<br><small>nycu-xmads / nycu.edu.tw</small></span></a><span class="sp"></span><a class="btn" href="./" target="_blank" rel="noopener">查看網站 ↗</a><span id="who" class="small mut" hidden></span><button id="logout" hidden>登出</button></div></header>
 <main id="main"><p class="mut">載入中…</p></main>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h2 id="dlgT"></h2><div id="dlgB"></div></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -72,7 +72,7 @@ const OWNER='nycu-xmads',REPO='nycu.edu.tw',BR='main',API=`https://api.github.co
 const PN={design:'跨領域設計與創新科技',art:'藝術與音樂',story:'說故事與多媒體'},PK=Object.keys(PN);
 const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN='';try{TOKEN=localStorage.getItem('xmads-admin-token')||''}catch(e){}
+let TOKEN='',NAME='';try{TOKEN=localStorage.getItem('xmads-admin-token')||'';NAME=localStorage.getItem('xmads-admin-name')||''}catch(e){}
 const D={},SHA={};let TAB='news',FILT={};
 const toast=(m,err)=>{const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,err?8000:4500)};
 const busy=o=>$('#busy').hidden=!o;
@@ -80,28 +80,35 @@ const b64e=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.
 const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function gh(path,opt={}){const r=await fetch(API+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{})}));if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}return r.status===204?null:r.json()}
 async function getFile(p){try{return await gh(`/contents/${p}?ref=${BR}&t=${Date.now()}`)}catch(e){if(e.status===404)return null;throw e}}
-async function putFile(p,b64,msg){const cur=await getFile(p);return gh(`/contents/${p}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64,branch:BR,sha:cur?cur.sha:undefined})})}
+async function putFile(p,b64,msg){const cur=await getFile(p);return gh(`/contents/${p}`,{method:'PUT',body:JSON.stringify({message:msg+'（'+NAME+'）',content:b64,branch:BR,sha:cur?cur.sha:undefined})})}
 async function loadJSON(n){const f=await getFile(`data/${n}.json`);if(!f)throw new Error(`找不到 data/${n}.json`);SHA[n]=f.sha;D[n]=JSON.parse(b64d(f.content));return D[n]}
 // apply a change to the latest copy on GitHub, then publish it
-async function saveJSON(n,mut,msg){const f=await getFile(`data/${n}.json`);const fresh=JSON.parse(b64d(f.content));mut(fresh);const r=await gh(`/contents/data/${n}.json`,{method:'PUT',body:JSON.stringify({message:'後台：'+msg,content:b64e(JSON.stringify(fresh,null,1)+'\n'),branch:BR,sha:f.sha})});D[n]=fresh;SHA[n]=r.content.sha}
+async function saveJSON(n,mut,msg){const f=await getFile(`data/${n}.json`);const fresh=JSON.parse(b64d(f.content));mut(fresh);const r=await gh(`/contents/data/${n}.json`,{method:'PUT',body:JSON.stringify({message:'後台：'+msg+'（'+NAME+'）',content:b64e(JSON.stringify(fresh,null,1)+'\n'),branch:BR,sha:f.sha})});D[n]=fresh;SHA[n]=r.content.sha}
 async function resizeImg(file,max,square){const bm=await createImageBitmap(file);let sx=0,sy=0,sw=bm.width,sh=bm.height;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
 const stamp=()=>new Date().toISOString().replace(/\D/g,'').slice(2,14);
-async function run(fn,okMsg){busy(true);try{await fn();toast(okMsg||'已發布。網站約 1～2 分鐘後更新，重新整理就能看到。');return true}catch(e){console.error(e);toast('儲存失敗：'+(e.status===401?'權杖無效或已過期，請登出後重新設定。':e.status===403||e.status===404?'權杖沒有這個 repo 的寫入權限。':e.status===409?'剛好有人同時修改，請重新整理後再試一次。':e.message),true);return false}finally{busy(false)}}
+async function run(fn,okMsg){busy(true);try{await fn();toast(okMsg||'已發布。網站約 1～2 分鐘後更新，重新整理就能看到。');return true}catch(e){console.error(e);toast('儲存失敗：'+(e.status===401?'登入金鑰無效或已過期，請登出後重新設定。':e.status===403||e.status===404?'這把登入金鑰不能修改網站。':e.status===409?'剛好有人同時修改，請重新整理後再試一次。':e.message),true);return false}finally{busy(false)}}
 
 /* ---------- login ---------- */
-function loginView(msg){$('#logout').hidden=true;main.innerHTML=`<div class="card" style="max-width:720px"><h1>登入網站後台</h1><p class="mut">這個後台會直接修改 GitHub 上的網站檔案，所以第一次使用要先建立一組 GitHub「存取權杖」，貼到下面。權杖只會存在這台電腦的瀏覽器裡。</p>
+function loginView(msg){$('#logout').hidden=true;$('#who').hidden=true;main.innerHTML=`<div class="card" style="max-width:640px"><h1>登入網站後台</h1>
 ${msg?`<p style="color:var(--err);font-weight:700">${esc(msg)}</p>`:''}
-<details open><summary style="font-weight:700;cursor:pointer">怎麼建立權杖（只要做一次）</summary><ol class="steps">
-<li>用 <b>nycu-xmads</b> 帳號登入 GitHub，打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">建立 Fine-grained token</a>。</li>
-<li>Token name 填 <code>xmads 後台</code>；Expiration 選一年（到期後重做一次即可）。</li>
-<li>Repository access 選 <b>Only select repositories</b>，選 <code>nycu-xmads/nycu.edu.tw</code>。</li>
-<li>Permissions → Repository permissions → <b>Contents</b> 改成 <b>Read and write</b>，其他不用動。</li>
-<li>按 <b>Generate token</b>，複製出現的那串 <code>github_pat_…</code>，貼到下面。</li></ol></details>
-<form id="lf" class="form" style="margin-top:12px"><div class="fld"><label class="l" for="tk">存取權杖</label><input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" required></div><div><button class="pri" type="submit">登入</button></div></form></div>`;
-$('#lf').onsubmit=async e=>{e.preventDefault();TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這個權杖沒有寫入權限，請確認 Contents 設成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN)}catch(e){}await boot()}catch(er){TOKEN='';loginView(er.status===401?'權杖無效，請確認有完整複製。':er.status===404?'權杖看不到 nycu-xmads/nycu.edu.tw，請確認 Repository access 有選到它。':er.message)}finally{busy(false)}}}
-$('#logout').onclick=()=>{if(!confirm('確定要登出？下次要重新貼上權杖。'))return;try{localStorage.removeItem('xmads-admin-token')}catch(e){}TOKEN='';loginView()};
+<form id="lf" class="form" style="margin-top:8px">
+<div class="fld"><label class="l" for="nm">你的姓名 <span class="req">*</span></label><div class="h">每次修改都會記下是誰改的</div><input type="text" id="nm" autocomplete="name" placeholder="例如 王小明" required value="${esc(NAME)}"></div>
+<div class="fld"><label class="l" for="tk">登入金鑰 <span class="req">*</span></label><div class="h">一串 github_pat_ 開頭的文字，向學程負責人索取，或照下方步驟自己建立</div><input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" required></div>
+<div><button class="pri" type="submit">登入</button></div></form>
+<details style="margin-top:22px"><summary style="font-weight:700;cursor:pointer">還沒有登入金鑰？點這裡看怎麼做</summary>
+<p class="mut small" style="margin:10px 0 4px">登入金鑰就像一把只能改這個網站的備用鑰匙。只要做一次，大約 3 分鐘。</p>
+<ol class="steps">
+<li>用學程的 <b>nycu-xmads</b> 帳號登入 GitHub，再點 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">這個連結</a>。</li>
+<li><b>Token name</b> 隨便取名，例如「後台」。</li>
+<li><b>Repository access</b> 選 <b>Only select repositories</b>，再選 <b>nycu.edu.tw</b>。</li>
+<li>往下找到 <b>Contents</b>，改成 <b>Read and write</b>。</li>
+<li>按最下面綠色的 <b>Generate token</b>，把出現的那串文字複製，貼到上面的「登入金鑰」。</li>
+</ol>
+<p class="mut small">金鑰只會存在這台電腦，請把它當密碼保管，不要傳到群組。</p></details></div>`;
+$('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#nm').value.trim();if(!nm){toast('請填寫姓名',true);return $('#nm').focus()}NAME=nm;TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這把金鑰不能修改網站，請確認第 4 步有改成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN);localStorage.setItem('xmads-admin-name',NAME)}catch(e){}await boot()}catch(er){TOKEN='';loginView(er.status===401?'金鑰不正確，請確認有完整複製。':er.status===404?'這把金鑰沒有選到 nycu.edu.tw，請檢查第 3 步。':er.message)}finally{busy(false)}}}
+$('#logout').onclick=()=>{if(!confirm('確定要登出？下次要重新貼上登入金鑰。'))return;try{localStorage.removeItem('xmads-admin-token')}catch(e){}TOKEN='';loginView()};
 
-async function boot(){main.innerHTML='<p class="mut">讀取網站資料中…</p>';try{await Promise.all(['news','exhibitions','works','courses','faculty'].map(loadJSON))}catch(e){if(e.status===401||e.status===404){TOKEN='';return loginView('權杖無效或沒有權限，請重新設定。')}main.innerHTML=`<p style="color:var(--err)">讀取失敗：${esc(e.message)}</p>`;return}$('#logout').hidden=false;render()}
+async function boot(){main.innerHTML='<p class="mut">讀取網站資料中…</p>';try{await Promise.all(['news','exhibitions','works','courses','faculty'].map(loadJSON))}catch(e){if(e.status===401||e.status===404){TOKEN='';return loginView('登入金鑰無效或沒有權限，請重新登入。')}main.innerHTML=`<p style="color:var(--err)">讀取失敗：${esc(e.message)}</p>`;return}$('#logout').hidden=false;$('#who').hidden=false;$('#who').textContent=NAME+' 已登入';render()}
 
 /* ---------- form engine ---------- */
 // field: {k,l,t,h,req,opts,ro,max,square,dir}
@@ -186,7 +193,7 @@ function vFac(){const q=(FILT.fq||'').trim(),L=D.faculty.map((f,i)=>({f,i})).fil
   if(b.dataset.ed){const f=D.faculty[+b.dataset.ed];openForm('編輯老師',FF(),Object.assign({},f,{img:f.img?[f.img]:[]}),v=>save(v,f.n)())}
   if(b.dataset.del){const f=D.faculty[+b.dataset.del];if(confirm(`確定刪除「${f.n}」？\n如果只是不再授課，建議改成勾選「過往授課」。`)&&await run(()=>saveJSON('faculty',a=>{const i=a.findIndex(x=>x.n===f.n);if(i>=0)a.splice(i,1)},'刪除老師 '+f.n)))render()}}}
 
-if(TOKEN)boot();else loginView();
+if(TOKEN&&NAME)boot();else loginView();
 })();
 </script>
 </body>
