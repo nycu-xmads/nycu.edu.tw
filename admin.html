@@ -73,8 +73,8 @@ const RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`,disp=s=>!s
 const PN={design:'跨領域設計與創新科技',art:'藝術與音樂',story:'說故事與多媒體'},PK=Object.keys(PN);
 const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN='',NAME='';try{TOKEN=localStorage.getItem('xmads-admin-token')||'';}catch(e){}
-const D={},SHA={};let TAB='news',FILT={};
+let TOKEN='',NAME='',TAB0='';try{TOKEN=localStorage.getItem('xmads-admin-token')||'';NAME=localStorage.getItem('xmads-admin-name')||'';TAB0=sessionStorage.getItem('xmads-admin-tab')||'';}catch(e){}
+const D={},SHA={};let TAB=TAB0||'news',FILT={};
 const toast=(m,err)=>{const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,err?8000:4500)};
 const busy=o=>$('#busy').hidden=!o;
 const b64e=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
@@ -108,8 +108,8 @@ ${SAVED?"":`<details style="margin-top:22px"><summary style="font-weight:700;cur
 </ol>
 <p class="mut small">請把金鑰存在安全的地方（例如密碼管理員），當密碼保管，不要傳到群組。有助理離職時，建議到 GitHub 刪掉舊金鑰、再建一把新的給大家。</p></details>`}</div>`;
 const cg=$('#chg');if(cg)cg.onclick=()=>{TOKEN='';try{localStorage.removeItem('xmads-admin-token')}catch(e){}loginView()};
-$('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#nm').value.trim();if(!nm){toast('請填寫姓名',true);return $('#nm').focus()}NAME=nm;if(!SAVED)TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這把金鑰不能修改網站，請確認第 4 步有改成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN)}catch(e){}await boot()}catch(er){TOKEN='';try{localStorage.removeItem('xmads-admin-token')}catch(e){}loginView(er.status===401?'登入金鑰已過期或不正確，請向學程負責人索取新的金鑰。':er.status===404?'這把金鑰沒有選到 nycu.edu.tw，請檢查第 3 步。':er.message)}finally{busy(false)}}}
-$('#logout').onclick=()=>{NAME='';loginView()};
+$('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#nm').value.trim();if(!nm){toast('請填寫姓名',true);return $('#nm').focus()}NAME=nm;if(!SAVED)TOKEN=$('#tk').value.trim();busy(true);try{const r=await gh('');if(!r.permissions||!r.permissions.push)throw new Error('這把金鑰不能修改網站，請確認第 4 步有改成 Read and write。');try{localStorage.setItem('xmads-admin-token',TOKEN);localStorage.setItem('xmads-admin-name',NAME)}catch(e){}await boot()}catch(er){TOKEN='';try{localStorage.removeItem('xmads-admin-token')}catch(e){}loginView(er.status===401?'登入金鑰已過期或不正確，請向學程負責人索取新的金鑰。':er.status===404?'這把金鑰沒有選到 nycu.edu.tw，請檢查第 3 步。':er.message)}finally{busy(false)}}}
+$('#logout').onclick=()=>{NAME='';try{localStorage.removeItem('xmads-admin-name')}catch(e){}loginView()};
 
 async function boot(){main.innerHTML='<p class="mut">讀取網站資料中…</p>';try{await Promise.all(['news','exhibitions','works','courses','faculty'].map(loadJSON))}catch(e){if(e.status===401||e.status===404){TOKEN='';return loginView('登入金鑰無效或沒有權限，請重新登入。')}main.innerHTML=`<p style="color:var(--err)">讀取失敗：${esc(e.message)}</p>`;return}$('#logout').hidden=false;$('#who').hidden=false;$('#who').textContent=NAME+' 已登入';render()}
 
@@ -143,7 +143,7 @@ async function upImgs(list,base){const out=[];let n=0;for(const it of list){if(t
 const TABS=[['news','最新消息'],['ex','展覽'],['works','作品'],['courses','本學期開課'],['fac','師資']];
 const pills=a=>(a||[]).map(p=>`<span class="pill p-${p}">${{design:'設計',art:'藝術',story:'說故事'}[p]||p}</span>`).join('');
 function render(){main.innerHTML=`<div class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" aria-selected="${TAB===t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="card" id="pane"></div>`;({news:vNews,ex:vEx,works:vWorks,courses:vCourses,fac:vFac})[TAB]()}
-main.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){TAB=t.dataset.tab;render()}});
+main.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){TAB=t.dataset.tab;try{sessionStorage.setItem('xmads-admin-tab',TAB)}catch(e){}render()}});
 
 /* news */
 const NEWSF=()=>[{k:'title',l:'標題',req:1},{k:'kind',l:'類型',t:'select',opts:['活動','講座','工作坊','公告','招生','展覽'].map(x=>[x,x])},{k:'start',l:'活動日期',t:'date',req:1,h:'活動舉行的那天；公告就填發布日'},{k:'end',l:'結束日期',t:'date',h:'多天的活動才填，例如投稿截止日。網站會依這天判斷「報名進行中／已結束」'},{k:'programs',l:'相關學程',t:'checks',opts:PK.map(p=>[p,PN[p]])},{k:'image',l:'圖片',t:'images',max:1,h:'活動海報或主視覺，上傳後會自動縮小；網站列表會顯示小圖'},{k:'body',l:'內文',t:'textarea',h:'換行會保留；內文裡的網址會自動變成可點的連結'},{k:'info',l:'活動資訊',t:'pairs',h:'例如「日期｜12/4（五）10:10－12:00」、「地點｜人社一館 HC109」'},{k:'links',l:'超連結按鈕',t:'pairs',one:1,ph:['按鈕文字（例如 前往報名）','網址 https://…'],h:'每一列會變成一個按鈕，第一個會用深色強調'},{k:'ig',l:'Instagram 貼文網址',h:'選填，網站會多一個「在 Instagram 看原文」按鈕'}];
@@ -199,7 +199,7 @@ function vFac(){const q=(FILT.fq||'').trim(),L=D.faculty.map((f,i)=>({f,i})).fil
   if(b.dataset.ed){const f=D.faculty[+b.dataset.ed];openForm('編輯老師',FF(),Object.assign({},f,{img:f.img?[f.img]:[]}),v=>save(v,f.n)())}
   if(b.dataset.del){const f=D.faculty[+b.dataset.del];if(confirm(`確定刪除「${f.n}」？\n如果只是不再授課，建議改成勾選「過往授課」。`)&&await run(()=>saveJSON('faculty',a=>{const i=a.findIndex(x=>x.n===f.n);if(i>=0)a.splice(i,1)},'刪除老師 '+f.n)))render()}}}
 
-loginView();
+if(TOKEN&&NAME)boot();else loginView();
 })();
 </script>
 </body>
