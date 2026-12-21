@@ -199,7 +199,7 @@ async function readXlsx(file,want){const z=await unzip(file),txt=async p=>{const
  for(const r of T(doc,'row')){const ri=+r.getAttribute('r')-1||rows.length,row=[];for(const c of T(r,'c')){const ref=c.getAttribute('r')||'',L=(ref.match(/^[A-Z]+/)||[''])[0];let ci=row.length;if(L){ci=0;for(const ch of L)ci=ci*26+ch.charCodeAt(0)-64;ci--}const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';if(t==='s')val=v?ss[+v.textContent]||'':'';else if(t==='inlineStr')val=T(c,'t').map(x=>x.textContent).join('');else val=v?v.textContent:'';row[ci]=val}rows[ri]=[...row].map(x=>x??'')}
  return [...rows].map(r=>r||[])}
 // turn the sheet rows into works, using the header row (作品名稱、作者…)
-function parseSheet(rows){const N=s=>String(s||'').replace(/\s+/g,'');const hi=rows.findIndex(r=>r.some(c=>/作品名稱/.test(N(c)))&&r.some(c=>/作者/.test(N(c))));if(hi<0)throw new Error('找不到表頭，Excel 裡要有「作品名稱」和「作者」這兩欄');
+function parseSheet(rows){const N=s=>String(s||'').replace(/\s+/g,'');const isH=(r,re)=>r.some(c=>{const t=N(c);return t.length<=24&&re.test(t)}),hi=rows.findIndex(r=>isH(r,/^作品名稱/)&&isH(r,/^作者/));if(hi<0)throw new Error('找不到表頭，Excel 裡要有「作品名稱」和「作者」這兩欄');
  const H=rows[hi].map(N),col=f=>H.findIndex(f),C={no:col(h=>/^(項目|編號|序號|No)/i.test(h)),t:col(h=>/作品名稱/.test(h)&&/中/.test(h)),te:col(h=>/作品名稱/.test(h)&&/英/.test(h)),a:col(h=>/作者/.test(h)),m:col(h=>/媒材/.test(h)),sz:col(h=>/尺寸/.test(h)),d:col(h=>/說明/.test(h)&&/中/.test(h)),de:col(h=>/說明/.test(h)&&/英/.test(h)),v:col(h=>/影片|youtube/i.test(h))};
  if(C.t<0&&C.te<0)C.t=col(h=>/作品名稱/.test(h));if(C.d<0&&C.de<0)C.d=col(h=>/說明/.test(h));
  const g=(r,k)=>C[k]<0?'':String(r[C[k]]??'').trim(),out=[];
