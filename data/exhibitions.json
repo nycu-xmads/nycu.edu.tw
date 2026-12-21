@@ -7,7 +7,8 @@
    "sub": "創作類跨域學程 聯合線上成果展",
    "date": "2026.07.06 起",
    "place": "線上展",
-   "poster": "posters/2026-07.jpg"
+   "poster": "posters/2026-07.jpg",
+   "online": true
   },
   {
    "id": "2026-03",
@@ -25,7 +26,8 @@
      "03.12 12:00 起"
     ]
    ],
-   "poster": "posters/2026-03.jpg"
+   "poster": "posters/2026-03.jpg",
+   "online": true
   },
   {
    "id": "2025-06",
@@ -33,7 +35,8 @@
    "sub": "創作類跨域學程聯合成果展",
    "date": "2025.06.07（六）– 06.11（三）",
    "place": "光復校區 人社一館 HA107、HA108、大廳",
-   "poster": "posters/2025-06.jpg"
+   "poster": "posters/2025-06.jpg",
+   "online": true
   },
   {
    "id": "2024-12",
@@ -48,7 +51,8 @@
      "12.27 11:00　陽明校區 知行藝空間"
     ]
    ],
-   "poster": "posters/2024-12.jpg"
+   "poster": "posters/2024-12.jpg",
+   "online": false
   },
   {
    "id": "2024-06",
@@ -62,7 +66,8 @@
      "06.14（五）11:00"
     ]
    ],
-   "poster": "posters/2024-06.jpg"
+   "poster": "posters/2024-06.jpg",
+   "online": false
   },
   {
    "id": "2024-01",
@@ -70,7 +75,8 @@
    "sub": "創作類跨域學程聯合成果展",
    "date": "2024.01.11（四）– 01.15（一）",
    "place": "光復校區 跨域空間 HB328、人社二館 1F 大廳（國際會議廳前廳）、浩然圖書館 B1",
-   "poster": "posters/2024-01.jpg"
+   "poster": "posters/2024-01.jpg",
+   "online": false
   },
   {
    "id": "2023-09",
@@ -78,7 +84,8 @@
    "sub": "Student Works of the Cross-Disciplinary Programs",
    "date": "2023.09.11（一）– 09.13（三）",
    "place": "人社院一樓大廳",
-   "poster": "posters/2023-09.jpg"
+   "poster": "posters/2023-09.jpg",
+   "online": false
   },
   {
    "id": "2023-01",
@@ -87,7 +94,8 @@
    "slogan": "ALL YOU CAN CREATE",
    "date": "2023.01.11 – 01.13",
    "place": "光復校區 浩然圖書館六樓",
-   "poster": "posters/2023-01.jpg"
+   "poster": "posters/2023-01.jpg",
+   "online": false
   },
   {
    "id": "2022-01",
@@ -96,7 +104,8 @@
    "slogan": "ALL YOU CAN CREATE",
    "date": "2022.01.17 – 01.21",
    "place": "浩然圖書館六樓",
-   "poster": "posters/2022-01.jpg"
+   "poster": "posters/2022-01.jpg",
+   "online": false
   }
  ]
 }
