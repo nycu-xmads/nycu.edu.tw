@@ -227,7 +227,7 @@ ${fieldHTML({k:'advisor',l:'授課老師',req:1,h:'例如 郭明浩'},'')}</div>
 <div id="ipv"></div>
 <div class="foot"><button type="button" data-cancel>取消</button><button class="pri" type="submit" id="imgo" disabled>發布</button></div></form>${courseDL()}`;
  d.hidden=false;document.body.style.overflow='hidden';const fm=$('#imf');
- const guess=n=>{const m=String(n).match(/^(\d{3}[AB])[_\s-]+(.+?)[_\s-]+([^_\s-]+?)(?:[_\s-]+作品檔案)?(?:\.\w+)?$/);if(!m)return;const set=(k,v)=>{const el=fm.querySelector(`[name="${k}"]`);if(el&&!el.value)el.value=v};set('sem',m[1]);set('course',m[2]);set('advisor',m[3])};
+ const guess=n=>{const p=String(n).split('_').map(s=>s.trim());if(p.length<3||!/^\d{3}[AB]$/.test(p[0]))return;const set=(k,v)=>{const el=fm.querySelector(`[name="${k}"]`);if(el&&!el.value&&v)el.value=v};set('sem',p[0]);set('course',p[1]);set('advisor',p[2])};
  const matchFiles=()=>{if(!S.rows)return;for(const w of S.rows)w.files=[];S.extra=[];S.skip=[];for(const f of S.files){const m=f.name.match(/^\s*(\d+)\s*[_\-－＿.、\s]/),w=m&&S.rows.find(r=>r.no===+m[1]);if(!IMGX.test(f.name)){S.skip.push(f.name);continue}if(!w){S.extra.push(f.name);continue}if(w.files.length<5)w.files.push(f);else S.skip.push(f.name)}};
  const show=()=>{const pv=$('#ipv'),go=$('#imgo');if(!S.rows){pv.innerHTML='';go.disabled=true;return}matchFiles();
   const exn=()=>{const x=fm.querySelector('[name=exhibition]').value,c=fm.querySelector('[name=course]').value.trim();return c?D.works.filter(w=>w.exhibition===x&&w.course===c).length:0},n0=exn(),miss=S.rows.filter(w=>!w.files.length).length;
